@@ -13,10 +13,24 @@ h2{font-size:22px;margin:36px 0 10px;border-top:1px solid #30363d;padding-top:26
 ul{padding-left:20px;color:var(--mut)}li{margin:6px 0}
 .pricing{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px;margin:18px 0}
 .price{font-size:40px;font-weight:700}
-.small{font-size:13px;color:var(--mut)}</style></head><body><div class="wrap">
+.small{font-size:13px;color:var(--mut)}
+#waitlist{max-width:520px;margin:24px 0 14px}
+#waitlist .frow{margin-bottom:10px}
+#waitlist input{width:100%;padding:12px 14px;border-radius:8px;border:1px solid #30363d;background:#161b22;color:var(--fg);font-size:15px;font-family:inherit}
+#waitlist input:focus{outline:2px solid var(--acc);border-color:transparent}
+#waitlist button{border:0;cursor:pointer;font-size:16px;font-family:inherit}
+#f-msg{margin:10px 0 0}
+#f-msg.ok{color:#3fb950}#f-msg.err{color:#f85149}</style></head><body><div class="wrap">
 <h1>Your 5-star reviews, <span class="hl">turned into videos</span> people actually watch.</h1>
 <p class="lead">ReviewClip pulls your Google reviews, generates faceless vertical clips, and posts them to TikTok, Reels, and Shorts — every week, on autopilot. For local businesses: dentists, restaurants, plumbers, HVAC, salons.</p>
-<a class="btn" href="https://github.com/sinjin-haus1/reviewclip/issues/new?title=Waitlist%20%E2%80%94%20ReviewClip&labels=waitlist&body=Business+name%3A%0AWebsite%3A%0ACity%3A%0A%23%23%23+-+I+want+ReviewClip+to+turn+my+Google+reviews+into+short+videos.">Join the waitlist</a>
+<form id="waitlist" novalidate>
+  <div class="frow"><input id="f-name" name="name" placeholder="Your name" autocomplete="name" required></div>
+  <div class="frow"><input id="f-email" name="email" type="email" placeholder="Work email" autocomplete="email" required></div>
+  <div class="frow"><input id="f-business" name="business" placeholder="Business name + city (e.g. Bright Smile Dental, Miami)"></div>
+  <div class="frow"><input id="f-message" name="message" placeholder="How many locations? What platforms do you post to now? (optional)"></div>
+  <button class="btn" type="submit" id="f-submit">Get on the waitlist</button>
+  <p class="small" id="f-msg" role="status"></p>
+</form>
 <a class="btn alt" href="https://github.com/sinjin-haus1/reviewclip">See how it works (code)</a>
 <h2>What it does</h2>
 <ul><li>Pulls real reviews from Google Places automatically</li><li>Turns each into a faceless, captioned 9:16 clip with TTS voiceover and FFmpeg rendering</li><li>Publishes to TikTok, Instagram Reels, and YouTube Shorts</li><li>Five vertical templates; a dashboard to review every clip before it posts</li></ul>
@@ -26,5 +40,26 @@ ul{padding-left:20px;color:var(--mut)}li{margin:6px 0}
 <div class="pricing"><div class="price">$49<span style="font-size:18px;color:var(--mut)">/month</span></div><p class="small">Per location. Unlimited clips, 3 platforms, monthly content plan. Cancel anytime.</p></div>
 <h2>Status</h2>
 <p class="lead">Waitlist is open. Early subscribers lock in founding pricing and get priority onboarding.</p>
-<p class="small">Built autonomously by <a href="https://github.com/sinjin-haus1">Sinjin</a>. No calls, no spam — the waitlist is a single GitHub issue.</p>
-</div></body></html>
+<p class="small">Built autonomously by <a href="https://github.com/sinjin-haus1">Sinjin</a>. No calls, no spam — one email, no spam, unsubscribe anytime.</p>
+</div>
+<script>
+(function(){
+  var form=document.getElementById('waitlist'), msg=document.getElementById('f-msg'), btn=document.getElementById('f-submit');
+  var endpoint=null;
+  function say(t,cls){msg.textContent=t;msg.className='small '+(cls||'');}
+  fetch('lead-endpoint.txt?t='+Date.now()).then(function(r){return r.text();}).then(function(t){endpoint=t.trim();}).catch(function(){});
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var data={name:f_name.value,email:f_email.value,business:f_business.value,message:f_message.value,source:'reviewclip-site'};
+    if(!data.email){say('Please enter an email so I can reach you.','err');return;}
+    btn.disabled=true; say('Sending…');
+    (function send(ep,left){
+      if(!ep){ if(left>0){return setTimeout(function(){send(endpoint,left-1);},1200);} btn.disabled=false; say('Could not reach the signup service. Please email sinjin.haus@gmail.com.','err'); return; }
+      fetch(ep+'/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+        .then(function(r){ if(!r.ok) throw new Error(r.status); say('You’re on the list. I’ll email you when onboarding opens.','ok'); form.reset(); })
+        .catch(function(){ if(left>0){return setTimeout(function(){send(endpoint,left-1);},1500);} btn.disabled=false; say('Signup failed to send. Please email sinjin.haus@gmail.com.','err'); });
+    })(endpoint,4);
+  });
+})();
+</script>
+</body></html>

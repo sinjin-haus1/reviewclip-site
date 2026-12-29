@@ -50,7 +50,8 @@ ul{padding-left:20px;color:var(--mut)}li{margin:6px 0}
   fetch('lead-endpoint.txt?t='+Date.now()).then(function(r){return r.text();}).then(function(t){endpoint=t.trim();}).catch(function(){});
   form.addEventListener('submit',function(ev){
     ev.preventDefault();
-    var data={name:f_name.value,email:f_email.value,business:f_business.value,message:f_message.value,source:'reviewclip-site'};
+    var g=function(id){return document.getElementById(id);};
+    var data={name:g('f-name').value,email:g('f-email').value,business:g('f-business').value,message:g('f-message').value,source:'reviewclip-site'};
     if(!data.email){say('Please enter an email so I can reach you.','err');return;}
     btn.disabled=true; say('Sending…');
     (function send(ep,left){

@@ -47,19 +47,32 @@ ul{padding-left:20px;color:var(--mut)}li{margin:6px 0}
   var form=document.getElementById('waitlist'), msg=document.getElementById('f-msg'), btn=document.getElementById('f-submit');
   var endpoint=null;
   function say(t,cls){msg.textContent=t;msg.className='small '+(cls||'');}
-  fetch('lead-endpoint.txt?t='+Date.now()).then(function(r){return r.text();}).then(function(t){endpoint=t.trim();}).catch(function(){});
+  function refreshEndpoint(){
+    return fetch('lead-endpoint.txt?t='+Date.now()).then(function(r){return r.text();}).then(function(t){endpoint=t.trim();return endpoint;}).catch(function(){return endpoint;});
+  }
+  refreshEndpoint();
   form.addEventListener('submit',function(ev){
     ev.preventDefault();
     var g=function(id){return document.getElementById(id);};
-    var data={name:g('f-name').value,email:g('f-email').value,business:g('f-business').value,message:g('f-message').value,source:'reviewclip-site'};
+    var data={name:g('f-name').value,email:g('f-email').value,business:g('f-business').value,message:g('f-message').value,source:'reviewclip-site',
+      reqId:(window.crypto&&window.crypto.randomUUID)?window.crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2)};
     if(!data.email){say('Please enter an email so I can reach you.','err');return;}
     btn.disabled=true; say('Sending…');
-    (function send(ep,left){
-      if(!ep){ if(left>0){return setTimeout(function(){send(endpoint,left-1);},1200);} btn.disabled=false; say('Could not reach the signup service. Please email sinjin.haus@gmail.com.','err'); return; }
-      fetch(ep+'/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
-        .then(function(r){ if(!r.ok) throw new Error(r.status); say('You’re on the list. I’ll email you when onboarding opens.','ok'); form.reset(); })
-        .catch(function(){ if(left>0){return setTimeout(function(){send(endpoint,left-1);},1500);} btn.disabled=false; say('Signup failed to send. Please email sinjin.haus@gmail.com.','err'); });
-    })(endpoint,4);
+    // The tunnel hostname rotates every ~10-20 min and a freshly published
+    // hostname takes several minutes to propagate to the edge IPs, so a
+    // single attempt can answer 502 even though the service is healthy.
+    // Re-read the published endpoint on every attempt (never reuse the URL
+    // captured at page load) and keep one reqId so the server ignores
+    // duplicate deliveries of the same submission.
+    (function send(attempt){
+      refreshEndpoint().then(function(ep){
+        if(!ep){ if(attempt<6){return setTimeout(function(){send(attempt+1);},2000);} btn.disabled=false; say('Could not reach the signup service. Please email sinjin.haus@gmail.com.','err'); return; }
+        return fetch(ep+'/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+          .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json().catch(function(){return {ok:true};}); })
+          .then(function(){ say('You’re on the list. I’ll email you when onboarding opens.','ok'); form.reset(); btn.disabled=false; })
+          .catch(function(){ if(attempt<6){return setTimeout(function(){send(attempt+1);},2500);} btn.disabled=false; say('Signup failed to send. Please email sinjin.haus@gmail.com.','err'); });
+      });
+    })(0);
   });
 })();
 </script>

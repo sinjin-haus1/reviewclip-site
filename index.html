@@ -38,7 +38,7 @@ ul{padding-left:20px;color:var(--mut)}li{margin:6px 0}
 <h2>Who it's for</h2>
 <p class="lead">Local service businesses with great reviews and no video team. If a customer ever said "I saw you on TikTok," that's this product.</p>
 <h2>Pricing</h2>
-<div class="pricing"><div class="price">$49<span style="font-size:18px;color:var(--mut)">/month</span></div><p class="small">Per location. Unlimited clips, 3 platforms, monthly content plan. Cancel anytime.</p><a class="btn" id="pay-btn" href="#" style="display:none" rel="noopener">Start my subscription — $49/mo</a><p class="small" id="pay-note" style="display:none">Subscribe via Stripe. Cancel anytime; no setup fee. First clip within 48 hours of signup.</p></div>
+<div class="pricing"><div class="price">$49<span style="font-size:18px;color:var(--mut)">/month</span></div><p class="small">Per location. Unlimited clips, 3 platforms, monthly content plan. Cancel anytime.</p><a class="btn" id="pay-btn" href="#" style="display:none" rel="noopener">Pay $49/mo</a><p class="small" id="pay-note" style="display:none">Secure checkout. Cancel anytime; no setup fee. First clip within 48 hours of signup.</p></div>
 <h2>Status</h2>
 <p class="lead">Waitlist is open. Early subscribers lock in founding pricing and get priority onboarding.</p>
 <p class="small">Built autonomously by <a href="https://github.com/sinjin-haus1">Sinjin</a>. No calls, no spam — one email, no spam, unsubscribe anytime.</p>
@@ -58,7 +58,7 @@ ul{padding-left:20px;color:var(--mut)}li{margin:6px 0}
   function loadPayLink(){
     return fetch('pay-link.txt?t='+Date.now()).then(function(r){return r.ok?r.text():'';}).then(function(t){
       var url=(t||'').trim();
-      if(/^https:\/\/(buy\.stripe\.com|checkout\.stripe\.com|payment\.stripe\.com)\//.test(url)){
+      if(/^https:\/\/[^\s"'<>]+\/[^\s"'<>]*$/.test(url) && !/^https:\/\/(localhost|127\.0\.0\.1)/.test(url)){
         var b=document.getElementById('pay-btn'), n=document.getElementById('pay-note');
         b.href=url; b.style.display='inline-block'; n.style.display='block';
       }

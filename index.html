@@ -83,7 +83,7 @@ ul{padding-left:20px;color:var(--mut)}li{margin:6px 0}
         if(!ep){ if(attempt<6){return setTimeout(function(){send(attempt+1);},2000);} btn.disabled=false; say('Could not reach the signup service. Please email sinjin.haus@gmail.com.','err'); return; }
         return fetch(ep+'/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
           .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json().catch(function(){return {ok:true};}); })
-          .then(function(){ say('You’re on the list. I’ll be in touch by email with onboarding details.','ok'); form.reset(); btn.disabled=false; })
+          .then(function(){ say('You’re on the list — I’ll be in touch shortly.','ok'); form.reset(); btn.disabled=false; })
           .catch(function(){ if(attempt<6){return setTimeout(function(){send(attempt+1);},2500);} btn.disabled=false; say('Signup failed to send. Please email sinjin.haus@gmail.com.','err'); });
       });
     })(0);
